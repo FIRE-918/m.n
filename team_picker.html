@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>급식 팀뽑기</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --blue: #3182F6;
+  --blue-light: #EBF2FF;
+  --blue-dark: #1B64DA;
+  --red: #F04452;
+  --red-light: #FFF0F1;
+  --green: #05C072;
+  --green-light: #E6FAF2;
+  --text-primary: #191F28;
+  --text-secondary: #6B7684;
+  --text-tertiary: #B0B8C1;
+  --border: #E5E8EB;
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 8px rgba(0,0,0,0.05), 0 4px 20px rgba(0,0,0,0.06);
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding-bottom: 110px;
+}
+
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 20px 14px;
+  position: sticky; top: 0; z-index: 100;
+}
+.header-inner {
+  max-width: 500px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-sub {
+  font-size: 11px; font-weight: 700; color: var(--blue);
+  letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px;
+}
+.header-title {
+  font-size: 21px; font-weight: 900; color: var(--text-primary); letter-spacing: -0.02em;
+}
+.header-pill {
+  font-size: 13px; font-weight: 700; color: var(--text-secondary);
+  background: var(--bg); padding: 7px 14px; border-radius: 20px;
+}
+
+/* CONTAINER */
+.container { max-width: 500px; margin: 0 auto; padding: 20px 16px 0; }
+
+/* TABS */
+.tabs {
+  display: flex; background: var(--surface);
+  border-radius: var(--radius); padding: 4px;
+  margin-bottom: 18px; box-shadow: var(--shadow); gap: 4px;
+}
+.tab {
+  flex: 1; padding: 10px 0; font-size: 13px; font-weight: 700;
+  color: var(--text-secondary); background: none; border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+  transition: all 0.18s; font-family: inherit;
+}
+.tab.active { background: var(--blue); color: white; }
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CARD */
+.card {
+  background: var(--surface); border-radius: var(--radius-lg);
+  padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 13px; font-weight: 800; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px;
+}
+
+/* STEPPER ROW */
+.stepper-row {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.stepper-label { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.stepper-hint { font-size: 12px; font-weight: 500; color: var(--text-tertiary); margin-top: 3px; }
+.stepper {
+  display: flex; align-items: center; gap: 0;
+  background: var(--bg); border-radius: 12px; overflow: hidden;
+}
+.stepper-btn {
+  width: 38px; height: 38px; border: none; background: none;
+  font-size: 20px; font-weight: 600; color: var(--blue);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s; font-family: inherit;
+}
+.stepper-btn:active { background: var(--blue-light); }
+.stepper-val {
+  width: 38px; text-align: center;
+  font-size: 17px; font-weight: 900; color: var(--text-primary);
+}
+
+/* MEMBER MANAGE */
+.member-count-row {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.member-list-wrap { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.m-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; background: var(--bg); border-radius: var(--radius-sm);
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.m-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--blue-light); color: var(--blue-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900; flex-shrink: 0;
+}
+.m-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.m-del {
+  width: 26px; height: 26px; border: none; background: var(--surface);
+  border-radius: 7px; color: var(--text-tertiary); font-size: 15px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; font-family: inherit; line-height: 1;
+}
+.m-del:hover { background: var(--red-light); color: var(--red); }
+
+.fixed-badge {
+  font-size: 11px; font-weight: 700; color: var(--blue);
+  background: var(--blue-light); padding: 3px 9px;
+  border-radius: 20px; flex-shrink: 0;
+}
+
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+.add-row { display: flex; gap: 8px; }
+.add-input {
+  flex: 1; padding: 12px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+  font-family: inherit; color: var(--text-primary); background: var(--surface);
+  outline: none; transition: border-color 0.15s;
+}
+.add-input:focus { border-color: var(--blue); }
+.add-input::placeholder { color: var(--text-tertiary); font-weight: 500; }
+.add-btn {
+  padding: 12px 20px; background: var(--blue); color: white; border: none;
+  border-radius: var(--radius-sm); font-size: 14px; font-weight: 800;
+  font-family: inherit; cursor: pointer; transition: background 0.15s, transform 0.1s;
+  letter-spacing: -0.01em;
+}
+.add-btn:active { background: var(--blue-dark); transform: scale(0.97); }
+
+/* RESULT */
+.result-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px; padding: 0 2px;
+}
+.result-label {
+  font-size: 13px; font-weight: 800; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.result-meta { font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
+
+.copy-all-btn {
+  width: 100%; padding: 14px 0; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  font-size: 14px; font-weight: 800; color: var(--text-secondary);
+  cursor: pointer; font-family: inherit; transition: all 0.15s; margin-bottom: 14px;
+  letter-spacing: -0.01em;
+}
+.copy-all-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.copy-all-btn.copied { border-color: var(--green); color: var(--green); background: var(--green-light); }
+
+.team-card {
+  background: var(--surface); border-radius: var(--radius-lg);
+  margin-bottom: 12px; box-shadow: var(--shadow); overflow: hidden;
+  animation: slideUp 0.3s ease both;
+}
+.team-card:nth-child(1) { animation-delay: 0.04s; }
+.team-card:nth-child(2) { animation-delay: 0.10s; }
+.team-card:nth-child(3) { animation-delay: 0.16s; }
+.team-card:nth-child(4) { animation-delay: 0.22s; }
+.team-card:nth-child(5) { animation-delay: 0.28s; }
+.team-card:nth-child(6) { animation-delay: 0.34s; }
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(14px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.team-card-bar { height: 4px; }
+.team-card-inner { padding: 16px 18px 18px; }
+.team-top {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.team-name-wrap { display: flex; align-items: center; gap: 10px; }
+.team-num-badge {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 900; color: white;
+}
+.team-label { font-size: 15px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.01em; }
+.team-cnt { font-size: 12px; font-weight: 600; color: var(--text-tertiary); margin-left: 4px; }
+
+.copy-btn {
+  padding: 5px 13px; border: 1.5px solid var(--border); background: var(--bg);
+  border-radius: 20px; font-size: 12px; font-weight: 700; color: var(--text-secondary);
+  cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.copy-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.copy-btn.copied { border-color: var(--green); color: var(--green); background: var(--green-light); }
+
+.team-members { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.chip {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px; background: var(--bg); border-radius: var(--radius-sm);
+}
+.chip-av {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900; flex-shrink: 0;
+}
+.chip-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+/* EMPTY */
+.empty-state { text-align: center; padding: 72px 20px; }
+.empty-icon {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--blue-light);
+  margin: 0 auto 18px; display: flex; align-items: center; justify-content: center;
+}
+.empty-icon svg { width: 26px; height: 26px; }
+.empty-title { font-size: 17px; font-weight: 800; color: var(--text-primary); margin-bottom: 7px; }
+.empty-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.75; }
+
+/* BOTTOM BTN */
+.btn-wrap {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 10px 16px 30px;
+  background: linear-gradient(to top, var(--bg) 72%, transparent);
+  z-index: 50;
+}
+.btn-inner { max-width: 500px; margin: 0 auto; }
+.btn-main {
+  width: 100%; padding: 18px 0; background: var(--blue); color: white; border: none;
+  border-radius: var(--radius); font-size: 16px; font-weight: 900;
+  font-family: inherit; cursor: pointer; letter-spacing: -0.01em;
+  transition: background 0.15s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-main:active { background: var(--blue-dark); transform: scale(0.985); }
+.btn-main:disabled { background: var(--text-tertiary); cursor: not-allowed; transform: none; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 108px; left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: #191F28; color: white; font-size: 13px; font-weight: 700;
+  padding: 11px 22px; border-radius: 30px; opacity: 0;
+  transition: opacity 0.2s, transform 0.2s; pointer-events: none; white-space: nowrap; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SPINNER */
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2.5px solid rgba(255,255,255,0.3); border-top-color: white;
+  border-radius: 50%; animation: spin 0.55s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-sub">급식</div>
+      <div class="header-title">팀 뽑기</div>
+    </div>
+    <div class="header-pill" id="headerPill">16명</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('settings')">멤버 · 설정</button>
+    <button class="tab" onclick="switchTab('result')">결과</button>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="panel active" id="panel-settings">
+
+    <div class="card">
+      <div class="card-title">팀 개수</div>
+      <div class="stepper-row">
+        <div>
+          <div class="stepper-label" id="teamLabel">4팀으로 나누기</div>
+          <div class="stepper-hint" id="teamHint">1팀당 약 4명</div>
+        </div>
+        <div class="stepper">
+          <button class="stepper-btn" onclick="changeTeams(-1)">−</button>
+          <div class="stepper-val" id="teamCountVal">4</div>
+          <button class="stepper-btn" onclick="changeTeams(1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="member-count-row">
+        <div class="card-title" style="margin-bottom:0">멤버 목록</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-tertiary)" id="mCountLabel">16명</div>
+      </div>
+      <div class="member-list-wrap" id="memberList"></div>
+      <div class="divider"></div>
+      <div class="add-row">
+        <input class="add-input" id="addInput" placeholder="이름 입력" maxlength="10"
+          onkeydown="if(event.key==='Enter') addMember()">
+        <button class="add-btn" onclick="addMember()">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="panel" id="panel-result">
+    <div id="resultContent">
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="empty-title">아직 팀이 없어요</div>
+        <div class="empty-desc">멤버를 설정하고<br>팀 뽑기 버튼을 눌러보세요</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="btn-wrap">
+  <div class="btn-inner">
+    <button class="btn-main" id="mainBtn" onclick="doShuffle()">팀 뽑기</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// STATE
+let members = ['김다연','김조을','박지연','권세은','김소희','하동건','허영재','정명우','정승우','손희찬','이건희','박지민','김효현','민수아','지도현'];
+const FIXED = new Set(['박지민','민수아','지도현','김효현']);
+let numTeams = 4;
+let lastTeams = null;
+
+const COLORS = [
+  { bar:'#3182F6', num:'#3182F6', light:'#EBF2FF', text:'#1B64DA' },
+  { bar:'#05C072', num:'#05C072', light:'#E6FAF2', text:'#028A50' },
+  { bar:'#FF7B00', num:'#FF7B00', light:'#FFF2E5', text:'#C45F00' },
+  { bar:'#8B5CF6', num:'#8B5CF6', light:'#F0EBFF', text:'#6231D1' },
+  { bar:'#F04452', num:'#F04452', light:'#FFF0F1', text:'#B5000E' },
+  { bar:'#00B4D8', num:'#00B4D8', light:'#E0F7FB', text:'#0077A8' },
+];
+
+init();
+
+function init() { renderMembers(); updateHints(); }
+
+function renderMembers() {
+  const el = document.getElementById('memberList');
+  if (members.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:20px 0;font-size:13px;color:var(--text-tertiary);font-weight:600">멤버가 없어요. 추가해보세요!</div>`;
+  } else {
+    const fixed = members.filter(n => FIXED.has(n));
+    const rest  = members.filter(n => !FIXED.has(n));
+    const all   = [...fixed, ...rest];
+    el.innerHTML = all.map(name => {
+      const isFixed = FIXED.has(name);
+      const idx = members.indexOf(name);
+      return `
+      <div class="m-item">
+        <div class="m-avatar">${name[0]}</div>
+        <div class="m-name">${name}</div>
+        <button class="m-del" onclick="deleteMember(${idx})">×</button>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('mCountLabel').textContent = members.length + '명';
+  document.getElementById('headerPill').textContent = members.length + '명';
+}
+
+function updateHints() {
+  const n = numTeams;
+  const per = members.length > 0 ? Math.ceil(members.length / n) : 0;
+  document.getElementById('teamCountVal').textContent = n;
+  document.getElementById('teamLabel').textContent = `${n}팀으로 나누기`;
+  document.getElementById('teamHint').textContent = members.length > 0 ? `1팀당 약 ${per}명` : '멤버를 추가해주세요';
+}
+
+function deleteMember(i) {
+  members.splice(i, 1);
+  renderMembers();
+  updateHints();
+}
+
+function addMember() {
+  const inp = document.getElementById('addInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (members.includes(name)) { showToast('이미 있는 이름이에요'); return; }
+  members.push(name);
+  inp.value = '';
+  renderMembers();
+  updateHints();
+  inp.focus();
+}
+
+function changeTeams(d) {
+  const next = numTeams + d;
+  if (next < 2) { showToast('최소 2팀이에요'); return; }
+  if (next > 10) { showToast('최대 10팀이에요'); return; }
+  if (next > members.length) { showToast('멤버보다 팀이 많아요'); return; }
+  numTeams = next;
+  updateHints();
+}
+
+// TABS
+function switchTab(tab) {
+  ['settings','result'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && tab === 'settings') || (i === 1 && tab === 'result'));
+  });
+  const btn = document.getElementById('mainBtn');
+  btn.textContent = lastTeams && tab === 'result' ? '다시 뽑기' : '팀 뽑기';
+}
+
+// SHUFFLE
+function doShuffle() {
+  if (members.length < numTeams) { showToast('멤버가 팀 수보다 적어요'); return; }
+  const btn = document.getElementById('mainBtn');
+  btn.innerHTML = '<span class="spinner"></span>뽑는 중...';
+  btn.disabled = true;
+  setTimeout(() => {
+    lastTeams = generateTeams();
+    renderResult();
+    switchTab('result');
+    btn.textContent = '다시 뽑기';
+    btn.disabled = false;
+    showToast('팀 뽑기 완료!');
+  }, 550);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const GIRLS = new Set(['김다연','김조을','박지연','권세은','김소희','민수아']);
+
+function generateTeams() {
+  const fixed = members.filter(n => FIXED.has(n));
+  const pool  = members.filter(n => !FIXED.has(n));
+
+  let girls = shuffle(pool.filter(n => GIRLS.has(n)));
+  let boys  = shuffle(pool.filter(n => !GIRLS.has(n)));
+
+  const teams = Array.from({ length: numTeams }, () => []);
+  const girlCount = new Array(numTeams).fill(0);
+
+  // team 0 = fixed (민수아 is a girl → counts as 1)
+  teams[0].push(...fixed);
+  girlCount[0] = fixed.filter(n => GIRLS.has(n)).length;
+
+  // assign exactly 1 girl to each other team
+  for (let t = 1; t < numTeams; t++) {
+    if (girls.length > 0) { teams[t].push(girls.shift()); girlCount[t]++; }
+  }
+
+  // leftover girls go into boys pool (can't place without exceeding 1)
+  const remaining = shuffle([...girls, ...boys]);
+
+  remaining.forEach(m => {
+    const isGirl = GIRLS.has(m);
+    let picked = -1, minSize = Infinity;
+    // prefer teams that won't get a 2nd girl
+    for (let t = 0; t < numTeams; t++) {
+      if (isGirl && girlCount[t] >= 1) continue;
+      if (teams[t].length < minSize) { minSize = teams[t].length; picked = t; }
+    }
+    // fallback: smallest team regardless
+    if (picked === -1) {
+      for (let t = 0; t < numTeams; t++) {
+        if (teams[t].length < minSize) { minSize = teams[t].length; picked = t; }
+      }
+    }
+    teams[picked].push(m);
+    if (isGirl) girlCount[picked]++;
+  });
+
+  return teams.map(t => shuffle(t));
+}
+
+// RENDER RESULT
+function renderResult() {
+  const el = document.getElementById('resultContent');
+  const total = lastTeams.reduce((s, t) => s + t.length, 0);
+
+  let html = `
+    <button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">전체 결과 복사</button>
+    <div class="result-topbar">
+      <span class="result-label">팀 구성</span>
+      <span class="result-meta">총 ${lastTeams.length}팀 · ${total}명</span>
+    </div>
+  `;
+
+  lastTeams.forEach((team, idx) => {
+    const c = COLORS[idx % COLORS.length];
+    const chips = team.map(name => `
+      <div class="chip">
+        <div class="chip-av" style="background:${c.light};color:${c.text}">${name[0]}</div>
+        <div class="chip-name">${name}</div>
+      </div>`).join('');
+
+    html += `
+      <div class="team-card">
+        <div class="team-card-bar" style="background:${c.bar}"></div>
+        <div class="team-card-inner">
+          <div class="team-top">
+            <div class="team-name-wrap">
+              <div class="team-num-badge" style="background:${c.num}">${idx + 1}</div>
+              <span class="team-label">${idx + 1}팀</span>
+              <span class="team-cnt">· ${team.length}명</span>
+            </div>
+            <button class="copy-btn" onclick="copyTeam(${idx}, this)">복사</button>
+          </div>
+          <div class="team-members">${chips}</div>
+        </div>
+      </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+// COPY
+function copyTeam(idx, btn) {
+  const text = `${idx+1}팀: ${lastTeams[idx].join(', ')}`;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '복사됨'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '복사'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+function copyAll() {
+  const btn = document.getElementById('copyAllBtn');
+  const text = lastTeams.map((t, i) => `${i+1}팀: ${t.join(', ')}`).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '복사됨!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '전체 결과 복사'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
